@@ -167,7 +167,7 @@
     }
 
     function clumpUrl(quality) {
-        return `${sampleBaseUrl}ref_multisphere_${quality}.csv`;
+        return `${sampleBaseUrl}ref_multisphere_${quality}.csv?v={{ site.data.clump_passes.release }}`;
     }
 
     function loadMesh(quality) {

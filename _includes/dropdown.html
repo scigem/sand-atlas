@@ -170,7 +170,7 @@
         <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Sphere Clumps</button>
         <div class="submenu-content">
             {% for pass in (1..clump_passes) %}
-            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}multisphere_{{ pass }}.zip">Pass {{ pass }}</a>
+            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}multisphere_{{ pass }}.zip?v={{ site.data.clump_passes.release }}">Pass {{ pass }}</a>
             {% endfor %}
         </div>
         {% endif %}
