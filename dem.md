@@ -46,7 +46,7 @@ O.bodies.appendClumped([
 
 ### Level-set particles
 
-The [Hostun dataset]({{ '/sands/hostun-0000005/' | relative_url }}) provides signed-distance fields with their grid spacing. The YADE grids use about 128 samples or fewer along the longest grain dimension. The OpenVDB download retains the original resolution. Download one YADE particle with the Python package.
+The [Hostun dataset]({{ '/sands/hostun-0000005/' | relative_url }}) provides signed-distance fields with their grid spacing. The YADE grids are downsampled and aligned with the grain’s principal inertia axes. The OpenVDB download retains the original resolution. Download one YADE particle with the Python package.
 
 ```python
 from sand_atlas import data
@@ -65,11 +65,12 @@ grain = np.load("hostun-0000005_level_set_1.npy", allow_pickle=False)
 spacing = grain["spacing_um"].item() * 1e-6
 distance = grain["distance_um"] * 1e-6
 grid = RegularGrid(
-    min=tuple(-(n - 1) * spacing / 2 for n in distance.shape),
+    min=tuple(grain["origin_um"] * 1e-6),
     nGP=distance.shape, spacing=spacing,
 )
 O.bodies.append(utils.levelSetBody(
     grid=grid, distField=distance.tolist(), center=(0.004, 0, 0),
+    smearCoeff=2, nodesPath=1,
 ))
 ```
 
