@@ -18,42 +18,63 @@
 
     .particle-viewer-controls {
         position: absolute;
-        top: 0.75rem;
-        left: 0.75rem;
+        top: 4px;
+        left: 4px;
         z-index: 10;
         display: flex;
-        gap: 0.5rem;
-        align-items: center;
-        flex-wrap: wrap;
-        padding: 0.6rem 0.75rem;
-        background: rgba(15, 15, 15, 0.78);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        backdrop-filter: blur(6px);
+        gap: 4px;
+        pointer-events: none;
     }
 
-    .particle-viewer-controls label {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
+    .particle-viewer-picker.button {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
         margin: 0;
-        font-size: 0.72rem;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.85);
+        padding: 0;
+        font-size: 15px;
+        line-height: 1;
+        letter-spacing: normal;
+        pointer-events: auto;
     }
 
-    .particle-viewer-controls select {
-        min-width: 8rem;
-        padding: 0.35rem 0.5rem;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        background: rgba(255, 255, 255, 0.08);
-        color: white;
+    .particle-viewer-picker.button[hidden] {
+        display: none;
+    }
+
+    .particle-viewer-picker:focus-within {
+        outline: 2px solid white;
+        outline-offset: 1px;
+    }
+
+    .particle-viewer-picker .fa {
+        /* Center the visible glyphs within their font boxes. */
+        transform: translateY(-1px);
+    }
+
+    .particle-viewer-picker select {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
     }
 
     .particle-viewer-status {
+        position: absolute;
+        z-index: 10;
+        top: 42px;
+        left: 4px;
+        right: 4px;
+        color: white;
         font-size: 0.75rem;
-        color: rgba(255, 255, 255, 0.7);
+        pointer-events: none;
     }
+
 </style>
 
 <script type="module">
@@ -68,21 +89,21 @@
         "afterbegin",
         `
             <div class="particle-viewer-controls">
-                <label>
-                    View
-                    <select id="particleRepresentation">
+                <label class="button particle-viewer-picker" title="Representation" {% unless clump_passes %}hidden{% endunless %}>
+                    <span class="fa fa-cube" aria-hidden="true"></span>
+                    <select id="particleRepresentation" aria-label="Representation">
                         <option value="mesh">Surface Mesh</option>
                         {% if clump_passes %}
                         <option value="clump">Sphere Clump</option>
                         {% endif %}
                     </select>
                 </label>
-                <label>
-                    Quality
-                    <select id="particleQuality"></select>
+                <label class="button particle-viewer-picker" title="Quality">
+                    <span class="fa fa-sliders" aria-hidden="true"></span>
+                    <select id="particleQuality" aria-label="Quality"></select>
                 </label>
-                <div class="particle-viewer-status" id="particleViewerStatus"></div>
             </div>
+            <div class="particle-viewer-status" id="particleViewerStatus" role="status"></div>
         `
     );
 
@@ -292,7 +313,7 @@
         lightB.position.set(1, 1, 1).normalize();
         scene.add(lightB);
 
-        controls = new OrbitControls(camera, container);
+        controls = new OrbitControls(camera, renderer.domElement);
         controls.minDistance = 0.5;
         controls.maxDistance = 3;
 
