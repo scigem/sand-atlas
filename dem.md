@@ -75,3 +75,27 @@ O.bodies.append(utils.levelSetBody(
 ```
 
 [YADE level-set documentation](https://yade-dev.gitlab.io/trunk/yade.utils.html#yade.utils.levelSetBody)
+
+## MercuryDPM
+
+This example drops a Couscous grain onto a flat wall using MercuryDPM’s rigid sphere clumps. The driver converts the CSV coordinates and radii to metres and estimates the centre of mass and inertia from the union of the spheres, counting overlaps once. The contact parameters and density are demonstration settings.
+
+Download one grain with the [Sand Atlas Python package](https://pypi.org/project/sand-atlas/).
+
+```python
+from sand_atlas import data
+
+data.get_clump("couscous-0000003", 1, 1)
+```
+
+From the directory containing the CSV and your `MercurySource` checkout, download the [C++ driver]({{ '/assets/examples/SandAtlasClump.cpp' | relative_url }}) and build it. The example was tested with MercuryDPM developer revision `56da5ed`. See the [MercuryDPM installation instructions](https://www.mercurydpm.org/downloads/developers-version) for compiler and CMake setup.
+
+```sh
+curl -fL https://sand-atlas.scigem.com/assets/examples/SandAtlasClump.cpp \
+  -o MercurySource/Drivers/Clump/Single/SandAtlasClump.cpp
+cmake -S MercurySource -B MercuryBuild
+cmake --build MercuryBuild --target SandAtlasClump --parallel 4
+./MercuryBuild/Drivers/Clump/Single/SandAtlasClump couscous-0000003_clump_1_1.csv
+```
+
+The driver writes the usual MercuryDPM output files with the prefix `SandAtlasClump`. A successful run prints `floor contact and rebound verified` and reports nine spheres for this grain.
