@@ -68,7 +68,7 @@
         header: true, // Assumes the first row is a header
         complete: function (results) {
             parsedData = results.data;
-            headers = results.meta.fields; // Get the headers (column names)
+            headers = results.meta.fields.filter(header => header !== 'Mesh ID');
 
             // Populate dropdowns with headers
             populateDropdowns(headers);
@@ -106,7 +106,10 @@
 
     // Function to update the plot based on selected x and y columns
     function updatePlot(xColumn, yColumn) {
-        let IDs = parsedData.map(d => "Particle " + d['Particle ID']);
+        let IDs = parsedData.map(d => {
+            const particle = "Particle " + d['Particle ID'];
+            return d['Mesh ID'] ? particle + "<br>Mesh ID " + d['Mesh ID'] : particle;
+        });
         let xData = parsedData.map(d => parseFloat(d[xColumn]));
         let yData = parsedData.map(d => parseFloat(d[yColumn]));
         // console.log(IDs)

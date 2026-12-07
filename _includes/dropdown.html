@@ -139,6 +139,16 @@
     });
 </script>
 
+{% if page.summary_particle_count %}
+<p>The properties summary covers {{ page.summary_particle_count }} particles.
+    {% if page.summary_particle_count != page.data.number_of_particles %}
+    The STL archives cover {{ page.data.number_of_particles }} of those particles.
+    {% endif %}
+    {% if page.summary_has_mesh_ids %}
+    Use the summary's <strong>Mesh ID</strong> column to find the corresponding STL filename.
+    {% endif %}
+</p>
+{% endif %}
 <div class="dropdown">
     <button type="button" onclick="toggleDownloadMenu(this)" class="dropbtn" aria-expanded="false">Download particles here</button>
     <div class="dropdown-content">
