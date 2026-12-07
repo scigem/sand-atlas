@@ -185,7 +185,7 @@
     }
 
     function meshUrl(quality) {
-        return `${sampleBaseUrl}ref_particle_${quality}.stl`;
+        return `${sampleBaseUrl}ref_particle_${quality}.stl?v={{ site.data.geometry_revision.release }}`;
     }
 
     function clumpUrl(quality) {

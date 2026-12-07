@@ -1,7 +1,6 @@
 {% assign dataset_slug = page.dir | split: "/" | last %}
 {% assign clump_passes = site.data.clump_passes[dataset_slug] %}
-{% assign mesh_revision = site.data.mesh_archive_revisions[dataset_slug] %}
-{% capture mesh_query %}{% if mesh_revision %}?v={{ mesh_revision }}{% endif %}{% endcapture %}
+{% assign geometry_query = site.data.geometry_revision.release | prepend: "?v=" %}
 <style>
     .dropbtn {
         color: rgba(255, 255, 255, 0.92);
@@ -154,32 +153,23 @@
 <div class="dropdown">
     <button type="button" onclick="toggleDownloadMenu(this)" class="dropbtn" aria-expanded="false">Download particles here</button>
     <div class="dropdown-content">
-        <!-- <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}YADE_surface_mesh_high.stl">YADE Surface Mesh (High quality)</a>
-        <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}YADE_surface_mesh_medium.stl">YADE Surface Mesh (Medium quality)</a>
-        <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}YADE_surface_mesh_low.stl">YADE Surface Mesh (Low quality)</a>
-        <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}YADE_level_set_high.stl">YADE Level Set (High quality)</a>
-        <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}YADE_level_set_medium.stl">YADE Level Set (Medium quality)</a>
-        <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}YADE_level_set_low.stl">YADE Level Set (Low quality)</a>
-        <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}MercuryDPM_surface_mesh_high.stl">MercuryDPM Surface Mesh (High quality)</a>
-        <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}MercuryDPM_surface_mesh_medium.stl">MercuryDPM Surface Mesh (Medium quality)</a>
-        <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}MercuryDPM_surface_mesh_low.stl">MercuryDPM Surface Mesh (Low quality)</a> -->
         <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Images</button>
         <div class="submenu-content">
             <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}raw.tif">Raw image</a>
             <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}labelled.tif">Labelled image</a>
         </div>
 
-        <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Surface Meshes</button>
+        <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Surface Meshes (µm)</button>
         <div class="submenu-content">
-            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_ORIGINAL.zip{{ mesh_query }}">One facet per voxel</a>
-            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_100.zip{{ mesh_query }}">100 facets across</a>
-            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_30.zip{{ mesh_query }}">30 facets across</a>
-            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_10.zip{{ mesh_query }}">10 facets across</a>
-            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_3.zip{{ mesh_query }}">3 facets across</a>
+            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_ORIGINAL.zip{{ geometry_query }}">Original resolution</a>
+            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_100.zip{{ geometry_query }}">100 facets across</a>
+            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_30.zip{{ geometry_query }}">30 facets across</a>
+            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_10.zip{{ geometry_query }}">10 facets across</a>
+            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_3.zip{{ geometry_query }}">3 facets across</a>
         </div>
 
         {% if clump_passes %}
-        <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Sphere Clumps</button>
+        <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Sphere Clumps (µm)</button>
         <div class="submenu-content">
             {% for pass in (1..clump_passes) %}
             <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}multisphere_{{ pass }}.zip?v={{ site.data.clump_passes.release }}">Pass {{ pass }}</a>
@@ -187,10 +177,9 @@
         </div>
         {% endif %}
 
-        <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Level Sets</button>
+        <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Level Sets (µm)</button>
         <div class="submenu-content">
-            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}level_sets.zip">VDB</a>
-            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}level_sets_YADE.zip">YADE</a>
+            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}level_sets.zip{{ geometry_query }}">OpenVDB occupancy grids</a>
         </div>
     </div>
 </div>
