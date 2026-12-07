@@ -99,27 +99,3 @@ cmake --build MercuryBuild --target SandAtlasClump --parallel 4
 ```
 
 The driver writes the usual MercuryDPM output files with the prefix `SandAtlasClump`. A successful run prints `floor contact and rebound verified` and reports nine spheres for this grain.
-
-### STL meshes and prescribed motion
-
-For moving grains whose motion responds to contact forces, use the sphere-clump example above. MercuryDPM’s STL importer creates triangle walls. Its built-in level-set class also describes a wall and uses predefined shapes. The MercuryDPM revisions checked here have no direct particle importer for Sand Atlas STL, OpenVDB, or YADE signed-distance files. [MercuryDPM source](https://bitbucket.org/mercurydpm/mercurydpm/src/master/Kernel/)
-
-You can use a Sand Atlas STL as a moving boundary. The [moving-mesh driver]({{ '/assets/examples/SandAtlasMovingMesh.cpp' | relative_url }}) translates a Hostun mesh upward at a prescribed speed and checks that contact lifts a free sphere. Download the mesh with the Sand Atlas Python package.
-
-```python
-from sand_atlas import data
-
-data.get_by_id("hostun-0000005", 3, 1)
-```
-
-From the directory containing the STL and your `MercurySource` checkout, build and run the driver.
-
-```sh
-curl -fL https://sand-atlas.scigem.com/assets/examples/SandAtlasMovingMesh.cpp \
-  -o MercurySource/Drivers/TriangleWalls/SandAtlasMovingMesh.cpp
-cmake -S MercurySource -B MercuryBuild
-cmake --build MercuryBuild --target SandAtlasMovingMesh --parallel 4
-./MercuryBuild/Drivers/TriangleWalls/SandAtlasMovingMesh hostun-0000005_3_1.stl
-```
-
-In the test with MercuryDPM revision `56da5ed`, the driver imported 492 triangles, moved the mesh about 200 µm, and lifted the sphere about 213 µm. The `SandAtlasMovingMeshWall_*.vtu` and `SandAtlasMovingMeshParticle_*.vtu` time series record the mesh and sphere motion.
