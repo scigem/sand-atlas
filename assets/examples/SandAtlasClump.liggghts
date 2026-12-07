@@ -1,0 +1,48 @@
+# Drop one nine-sphere Sand Atlas Couscous clump onto a plane.
+units si
+atom_style sphere
+atom_modify map array sort 0 0
+boundary f f f
+newton off
+communicate single vel yes
+processors 1 1 1
+
+region domain block -0.004 0.004 -0.004 0.004 -0.001 0.006 units box
+create_box 1 domain
+neighbor 0.00015 bin
+neigh_modify delay 0
+
+# Illustrative material properties in SI units.
+fix stiffness all property/global youngsModulus peratomtype 1.0e7
+fix poisson all property/global poissonsRatio peratomtype 0.30
+fix restitution all property/global coefficientRestitution peratomtypepair 1 0.65
+fix friction all property/global coefficientFriction peratomtypepair 1 0.25
+pair_style gran model hertz tangential history
+pair_coeff * *
+fix floor all wall/gran model hertz tangential history primitive type 1 zplane 0.0
+fix weight all gravity 9.81 vector 0 0 -1
+
+# The four-column geometry file is in micrometres. LIGGGHTS scales it to metres.
+fix grain all particletemplate/multisphere 15485863 atom_type 1 density constant 1100 &
+    nspheres 9 ntry 1000000 spheres file couscous.multisphere scale 1e-6 type 1
+fix distribution all particledistribution/discrete 15485867 1 grain 1.0
+region release block -0.001 0.001 -0.001 0.001 0.0004 0.0024 units box
+fix release all insert/pack seed 32452843 distributiontemplate distribution vel constant 0 0 0 &
+    insert_every once overlapcheck yes all_in yes particles_in_region 1 region release
+fix rigidbody all multisphere
+
+timestep 2e-7
+thermo 5000
+thermo_style custom step atoms
+thermo_modify lost error
+run 1
+
+# These are body-level z position, velocity and force records, sampled every 10 microseconds.
+compute centre all multisphere property xcm
+compute velocity all multisphere property vcm
+compute force all multisphere property fcm
+dump trajectory all local 50 couscous-clump.dump c_centre[3] c_velocity[3] c_force[3]
+dump_modify trajectory format "%.12g %.12g %.12g"
+dump pebbles all custom 1000 couscous-pebbles.dump id id_multisphere x y z radius
+dump_modify pebbles sort id format "%d %d %.12g %.12g %.12g %.12g"
+run 150000 upto

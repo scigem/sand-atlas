@@ -99,3 +99,33 @@ cmake --build MercuryBuild --target SandAtlasClump --parallel 4
 ```
 
 The driver writes the usual MercuryDPM output files with the prefix `SandAtlasClump`. A successful run prints `floor contact and rebound verified` and reports nine spheres for this grain.
+
+## LIGGGHTS
+
+This example drops the same nine-sphere [Couscous grain]({{ '/sands/couscous-0000003/' | relative_url }}) used in the MercuryDPM example. LIGGGHTS computes the clump’s mass and inertia from the union of the spheres. The density and contact properties are demonstration settings. The example was tested with [LIGGGHTS-PUBLIC 3.8.0 on Debian](https://packages.debian.org/trixie/liggghts).
+
+Download the grain with the Sand Atlas Python package and write a whitespace-separated template. The coordinates and radii stay in micrometres in this file. The LIGGGHTS input converts them to metres when loading it.
+
+```python
+import csv
+from pathlib import Path
+
+from sand_atlas import data
+
+clump = data.get_clump("couscous-0000003", 1, 1)
+with clump.open(newline="") as source:
+    rows = csv.reader(source)
+    next(rows)
+    spheres = [" ".join(row) for row in rows]
+
+Path("couscous.multisphere").write_text("\n".join(spheres) + "\n", encoding="ascii")
+```
+
+Download the [LIGGGHTS input file]({{ '/assets/examples/SandAtlasClump.liggghts' | relative_url }}) and run it in the same directory.
+
+```sh
+curl -fLO https://sand-atlas.scigem.com/assets/examples/SandAtlasClump.liggghts
+liggghts -in SandAtlasClump.liggghts
+```
+
+The run inserts one clump with nine spheres. In `couscous-clump.dump`, the three columns after each `ITEM: ENTRIES` header give the centre-of-mass height, vertical velocity, and vertical force in SI units. The first upward contact force was sampled at 12.09 ms. The vertical velocity changed from about −0.119 m/s before impact to +0.032 m/s after it. LIGGGHTS 3.8.0 prints a multisphere energy warning, so this example checks rebound from the body trajectory. The `couscous-pebbles.dump` file records the individual sphere positions and shared clump ID.
