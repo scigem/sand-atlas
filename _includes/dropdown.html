@@ -89,6 +89,9 @@ toggle between hiding and showing the dropdown content */
         <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_30.zip">Surface Mesh (30 facets across)</a>
         <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_10.zip">Surface Mesh (10 facets across)</a>
         <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_3.zip">Surface Mesh (3 facets across)</a>
+        {% for quality in page.data.multisphere_qualities %}
+        <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}multisphere_{{ quality }}.zip">Multisphere clumps (quality {{ quality }}, CSV)</a>
+        {% endfor %}
         <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}level_sets.zip">Level Set (VDB)</a>
         <a href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}level_sets_YADE.zip">Level Set (YADE)</a>
     </div>
