@@ -1,198 +1,329 @@
-<!DOCTYPE html>
-<html lang="en">
+{% assign dataset_slug = page.dir | split: "/" | last %}
+{% assign clump_passes = site.data.clump_passes[dataset_slug] %}
+<script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"
+      }
+    }
+</script>
 
-<head>
-    <script type="importmap">
-            {
-              "imports": {
-                "three": "https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js",
-                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"
-              }
-            }
-          </script>
-    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script> -->
-    <style>
-        /* body {
-            margin: 0;
-        } */
-        #stl-viewer {
-            max-width: 31%;
-            position: relative;
-            /* width: 30%; */
-            /* height: 300px; */
-            /* display: inline-block; */
-            /* overflow: hidden; */
-            /* position: relative; */
-        }
+<style>
+    #stl-viewer {
+        max-width: 31%;
+        position: relative;
+    }
 
-        .lil-gui {
-            position: absolute;
-            /* bottom: 0; */
-            /* height: 30px; */
-            /* top: -100px; */
-        }
+    .particle-viewer-controls {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: 10;
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 0.6rem 0.75rem;
+        background: rgba(15, 15, 15, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(6px);
+    }
 
-        .lil-gui.autoPlace {
-            position: absolute;
+    .particle-viewer-controls label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin: 0;
+        font-size: 0.72rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.85);
+    }
 
-        }
+    .particle-viewer-controls select {
+        min-width: 8rem;
+        padding: 0.35rem 0.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+    }
 
-        .lil-gui .title {
-            visibility: hidden;
-            height: 0;
-        }
-    </style>
-</head>
+    .particle-viewer-status {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+</style>
 
-<body>
-    <script type="module">
-        import * as THREE from 'three';
+<script type="module">
+    import * as THREE from "three";
+    import { STLLoader } from "three/addons/loaders/STLLoader.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-        import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-        import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
+    const container = document.getElementById("stl-viewer");
+    const sampleBaseUrl = "https://data.scigem-eng.sydney.edu.au/sand-atlas{{ page.dir }}";
 
+    container.insertAdjacentHTML(
+        "afterbegin",
+        `
+            <div class="particle-viewer-controls">
+                <label>
+                    View
+                    <select id="particleRepresentation">
+                        <option value="mesh">Surface Mesh</option>
+                        {% if clump_passes %}
+                        <option value="clump">Sphere Clump</option>
+                        {% endif %}
+                    </select>
+                </label>
+                <label>
+                    Quality
+                    <select id="particleQuality"></select>
+                </label>
+                <div class="particle-viewer-status" id="particleViewerStatus"></div>
+            </div>
+        `
+    );
 
-        let camera, cameraTarget, scene, renderer, controls;
+    const representationSelect = document.getElementById("particleRepresentation");
+    const qualitySelect = document.getElementById("particleQuality");
+    const statusElement = document.getElementById("particleViewerStatus");
 
-        // const container = document.createElement('div');
-        const container = document.getElementById('stl-viewer');
-        // container.id = 'stl-viewer';
-        // console.log(container.clientWidth)
-        // document.body.appendChild(container);
+    const state = {
+        representation: "mesh",
+        meshQuality: "30",
+        clumpQuality: "3",
+    };
 
-        init();
+    const qualities = {
+        mesh: [
+            { value: "3", label: "Mesh 3" },
+            { value: "10", label: "Mesh 10" },
+            { value: "30", label: "Mesh 30" },
+            { value: "100", label: "Mesh 100" },
+            { value: "ORIGINAL", label: "Mesh Original" },
+        ],
+        clump: [
+            {% if clump_passes %}
+            {% for pass in (1..clump_passes) %}
+            { value: "{{ pass }}", label: "Clump Pass {{ pass }}" },
+            {% endfor %}
+            {% endif %}
+        ],
+    };
 
-        function getWorldBoundingBox(object) {
-            // Ensure the object's geometry has a bounding box computed
-            object.geometry.computeBoundingBox();
+    let currentLoad = 0;
+    let camera;
+    let scene;
+    let renderer;
+    let controls;
+    const loadedObjects = {
+        mesh: new Map(),
+        clump: new Map(),
+    };
 
-            // Create a Box3 instance and set it to the object's local bounding box
-            const boundingBox = new THREE.Box3().setFromObject(object);
+    init();
 
-            // Apply the object's world matrix to the bounding box
-            boundingBox.applyMatrix4(object.matrixWorld);
+    function updateQualityOptions() {
+        const entries = qualities[state.representation];
+        qualitySelect.innerHTML = "";
 
-            return boundingBox;
-        }
+        entries.forEach((entry) => {
+            const option = document.createElement("option");
+            option.value = entry.value;
+            option.textContent = entry.label;
+            qualitySelect.appendChild(option);
+        });
 
-        function init() {
+        qualitySelect.value = state.representation === "mesh" ? state.meshQuality : state.clumpQuality;
+    }
 
-            camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.001, 10);
-            camera.position.set(-2, 0, 0);
+    function setStatus(message) {
+        statusElement.textContent = message;
+    }
 
-            cameraTarget = new THREE.Vector3(0, 0, 0);
-
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x161616);
-            scene.add(new THREE.AmbientLight(0xFFFFFF));
-
-            renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setPixelRatio(window.devicePixelRatio);
-            renderer.setSize(container.clientWidth, container.clientHeight);
-            renderer.setAnimationLoop(animate);
-
-
-            container.appendChild(renderer.domElement);
-
-            // lighting
-            const light = new THREE.DirectionalLight(0xffffff, 10);
-            light.position.set(-1, 1, 1).normalize();
-            scene.add(light);
-            const light2 = new THREE.DirectionalLight(0xffffff, 10);
-            light2.position.set(1, 1, 1).normalize();
-            scene.add(light2);
-
-            controls = new OrbitControls(camera, container);
-            controls.minDistance = 0.5;
-            controls.maxDistance = 3;
-            // controls.addEventListener('change', render);
-
-            let params = {
-                quality: '30'
-            };
-
-            let gui = new GUI({ width: 200 });
-            gui.add(params, 'quality', ['3', '10', '30', '100', 'ORIGINAL']).name('Quality').onChange(function (value) {
-
-                scene.traverse(function (child) {
-
-                    if (child instanceof THREE.Mesh) child.visible = child.name === value;
-
-                });
-
+    function hideAllObjects() {
+        Object.values(loadedObjects).forEach((representationObjects) => {
+            representationObjects.forEach((object) => {
+                object.visible = false;
             });
-            container.prepend(gui.domElement); // Ensure it's appended to the body
+        });
+    }
 
-            window.addEventListener('resize', onWindowResize);
-            // console.log('{{page.dir}}')
-            for (let q of ['3', '10', '30', '100', 'ORIGINAL']) {
-                loadSTL(q);
-            }
+    function centerAndScaleObject(object) {
+        const bounds = new THREE.Box3().setFromObject(object);
+        const size = bounds.getSize(new THREE.Vector3());
+        const maxDimension = Math.max(size.x, size.y, size.z);
+        const scale = maxDimension > 0 ? 1 / maxDimension : 1;
+        object.scale.setScalar(scale);
 
-            function loadSTL(q) {
-                const loader = new STLLoader();
-                loader.load('https://data.scigem-eng.sydney.edu.au/sand-atlas{{ page.dir }}ref_particle_' + q + '.stl', function (geometry) {
+        const scaledBounds = new THREE.Box3().setFromObject(object);
+        const center = scaledBounds.getCenter(new THREE.Vector3());
+        object.position.sub(center);
+    }
 
-                    const material = new THREE.MeshStandardMaterial({ color: 0xaaaaaa, roughness: 0.5, metalness: 0.5 });
-                    material.shading = THREE.FlatShading;
-                    material.side = THREE.DoubleSide;
+    function meshUrl(quality) {
+        return `${sampleBaseUrl}ref_particle_${quality}.stl`;
+    }
+
+    function clumpUrl(quality) {
+        return `${sampleBaseUrl}ref_multisphere_${quality}.csv`;
+    }
+
+    function loadMesh(quality) {
+        const loader = new STLLoader();
+
+        return new Promise((resolve, reject) => {
+            loader.load(
+                meshUrl(quality),
+                (geometry) => {
+                    const material = new THREE.MeshStandardMaterial({
+                        color: 0xaaaaaa,
+                        roughness: 0.5,
+                        metalness: 0.5,
+                        side: THREE.DoubleSide,
+                    });
                     const mesh = new THREE.Mesh(geometry, material);
-                    mesh.name = q;
+                    const group = new THREE.Group();
+                    group.visible = false;
+                    group.add(mesh);
+                    centerAndScaleObject(group);
+                    scene.add(group);
+                    resolve(group);
+                },
+                undefined,
+                reject
+            );
+        });
+    }
 
-                    // Calculate bounding box and scale the mesh
-                    const boundingBox = getWorldBoundingBox(mesh);
-                    const size = boundingBox.getSize(new THREE.Vector3());
-                    const maxDimension = Math.max(size.x, size.y, size.z);
-                    const scale = 1 / maxDimension;
-                    mesh.scale.set(scale, scale, scale);
+    async function loadClump(quality) {
+        const response = await fetch(clumpUrl(quality));
+        if (!response.ok) {
+            throw new Error(`Unable to load clump quality ${quality}`);
+        }
 
-                    // Optionally, center the mesh
-                    const center = boundingBox.getCenter(new THREE.Vector3());
-                    mesh.position.sub(center.multiplyScalar(scale));
+        const csvText = await response.text();
+        const rows = csvText.trim().split(/\r?\n/).slice(1).filter(Boolean);
 
-                    mesh.visible = q === params.quality;
+        const group = new THREE.Group();
+        const geometry = new THREE.SphereGeometry(1, 28, 20);
+        const material = new THREE.MeshStandardMaterial({
+            color: 0xd7d7d7,
+            roughness: 0.45,
+            metalness: 0.2,
+            transparent: true,
+            opacity: 0.88,
+        });
 
-                    scene.add(mesh);
-
-                });
+        rows.forEach((row) => {
+            const values = row.split(",").map((value) => Number(value.trim()));
+            if (values.length !== 4 || values.some((value) => Number.isNaN(value))) {
+                return;
             }
 
+            const [x, y, z, radius] = values;
+            const sphere = new THREE.Mesh(geometry, material);
+            sphere.position.set(x, y, z);
+            sphere.scale.setScalar(radius);
+            group.add(sphere);
+        });
 
-
+        if (group.children.length === 0) {
+            throw new Error(`No sphere data found in clump quality ${quality}`);
         }
 
+        group.visible = false;
+        centerAndScaleObject(group);
+        scene.add(group);
+        return group;
+    }
 
-        function onWindowResize() {
-
-            camera.aspect = container.clientWidth / container.clientHeight;
-            camera.updateProjectionMatrix();
-
-            renderer.setSize(container.clientWidth, container.clientHeight);
-
+    async function ensureLoaded(representation, quality) {
+        if (loadedObjects[representation].has(quality)) {
+            return loadedObjects[representation].get(quality);
         }
 
-        function animate() {
+        const object = representation === "mesh" ? await loadMesh(quality) : await loadClump(quality);
+        loadedObjects[representation].set(quality, object);
+        return object;
+    }
 
-            render();
+    async function updateVisibleObject() {
+        const request = ++currentLoad;
+        const representation = state.representation;
+        const quality = representation === "mesh" ? state.meshQuality : state.clumpQuality;
+        setStatus(`Loading ${representation} ${quality}...`);
 
+        try {
+            const object = await ensureLoaded(representation, quality);
+            if (request !== currentLoad) return;
+            hideAllObjects();
+            object.visible = true;
+            setStatus("");
+        } catch (error) {
+            if (request !== currentLoad) return;
+            hideAllObjects();
+            setStatus("Preview unavailable");
+            console.warn(error);
         }
+    }
 
-        function render() {
+    function init() {
+        camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.001, 10);
+        camera.position.set(-2, 0, 0);
 
-            // const timer = Date.now() * 0.0005;
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x161616);
+        scene.add(new THREE.AmbientLight(0xffffff, 1.8));
 
-            // camera.position.x = Math.cos(timer) * 3;
-            // camera.position.z = Math.sin(timer) * 3;
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setAnimationLoop(render);
+        container.appendChild(renderer.domElement);
 
-            // camera.lookAt(cameraTarget);
+        const lightA = new THREE.DirectionalLight(0xffffff, 10);
+        lightA.position.set(-1, 1, 1).normalize();
+        scene.add(lightA);
 
-            renderer.render(scene, camera);
-            controls.update();
+        const lightB = new THREE.DirectionalLight(0xffffff, 10);
+        lightB.position.set(1, 1, 1).normalize();
+        scene.add(lightB);
 
-        }
+        controls = new OrbitControls(camera, container);
+        controls.minDistance = 0.5;
+        controls.maxDistance = 3;
 
-    </script>
-</body>
+        updateQualityOptions();
+        updateVisibleObject();
 
-</html>
+        representationSelect.addEventListener("change", async (event) => {
+            state.representation = event.target.value;
+            updateQualityOptions();
+            await updateVisibleObject();
+        });
+
+        qualitySelect.addEventListener("change", async (event) => {
+            if (state.representation === "mesh") {
+                state.meshQuality = event.target.value;
+            } else {
+                state.clumpQuality = event.target.value;
+            }
+            await updateVisibleObject();
+        });
+
+        window.addEventListener("resize", onWindowResize);
+    }
+
+    function onWindowResize() {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    function render() {
+        renderer.render(scene, camera);
+        controls.update();
+    }
+</script>
