@@ -8,3 +8,5 @@ operculina-0000007: 4
 ottawa-0000008: 4
 ottawa-0000009: 4
 release: "20261207"
+reference_particle_ids:
+  operculina-0000007: "000004"

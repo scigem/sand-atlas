@@ -141,8 +141,10 @@
 
 {% if page.summary_particle_count %}
 <p>The properties summary covers {{ page.summary_particle_count }} particles.
-    {% if page.summary_particle_count != page.data.number_of_particles %}
-    The STL archives cover {{ page.data.number_of_particles }} of those particles.
+    {% if page.mesh_repair_id %}
+    Each dataset-wide STL ZIP covers {{ page.mesh_archive_count }} particles. The separate ZIP below supplies particle {{ page.mesh_repair_id }} at all five resolutions.
+    {% elsif page.summary_particle_count != page.mesh_archive_count %}
+    The STL archives cover {{ page.mesh_archive_count }} of those particles.
     {% endif %}
     {% if page.summary_has_mesh_ids %}
     Use the summary's <strong>Mesh ID</strong> column to find the corresponding STL filename.
@@ -174,6 +176,10 @@
             <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_30.zip">30 facets across</a>
             <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_10.zip">10 facets across</a>
             <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}meshes_3.zip">3 facets across</a>
+            {% if page.mesh_repair_id %}
+            {% assign padded_mesh_id = page.mesh_repair_id | prepend: '00000' | slice: -5, 5 %}
+            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}mesh_repair_{{ padded_mesh_id }}.zip">Particle {{ page.mesh_repair_id }} (all five resolutions)</a>
+            {% endif %}
         </div>
 
         {% if clump_passes %}

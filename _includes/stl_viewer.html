@@ -1,5 +1,6 @@
 {% assign dataset_slug = page.dir | split: "/" | last %}
 {% assign clump_passes = site.data.clump_passes[dataset_slug] %}
+{% assign clump_reference_id = site.data.clump_passes.reference_particle_ids[dataset_slug] %}
 <script type="importmap">
     {
       "imports": {
@@ -167,7 +168,7 @@
     }
 
     function clumpUrl(quality) {
-        return `${sampleBaseUrl}ref_multisphere_${quality}.csv?v={{ site.data.clump_passes.release }}`;
+        return `${sampleBaseUrl}ref_multisphere_${quality}{% if clump_reference_id %}_particle_{{ clump_reference_id }}{% endif %}.csv?v={{ site.data.clump_passes.release }}`;
     }
 
     function loadMesh(quality) {
