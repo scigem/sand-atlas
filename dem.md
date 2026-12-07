@@ -7,6 +7,12 @@ nav-menu: true
 
 Choose a dataset from the [Sand Atlas catalogue]({{ '/all_sands.html' | relative_url }}). Use the `Particle ID` column in its properties summary when you download individual grains. Mesh coordinates, sphere centres and radii, and level-set grid spacing and distances use micrometres (µm). Multiply lengths by `1e-6` when your simulation uses metres.
 
+## Contents
+{:.no_toc}
+
+* Table of contents
+{:toc}
+
 ## YADE
 
 Install the [Sand Atlas Python package](https://pypi.org/project/sand-atlas/) with `pip install "sand-atlas>=1.4.1"`. Run the downloads in that Python environment, then start YADE in the same directory.
@@ -129,3 +135,26 @@ liggghts -in SandAtlasClump.liggghts
 ```
 
 The run inserts one clump with nine spheres. In `couscous-clump.dump`, the three columns after each `ITEM: ENTRIES` header give the centre-of-mass height, vertical velocity, and vertical force in SI units. The first upward contact force was sampled at 12.09 ms. The vertical velocity changed from about −0.119 m/s before impact to +0.032 m/s after it. LIGGGHTS 3.8.0 prints a multisphere energy warning, so this example checks rebound from the body trajectory. The `couscous-pebbles.dump` file records the individual sphere positions and shared clump ID.
+
+## LAMMPS
+
+This example drops the same nine-sphere Couscous grain in LAMMPS. The preparation script integrates the union of the spheres on a grid to obtain the mass, centre of mass and inertia tensor in SI units. LAMMPS reads those properties with `fix rigid/nve … infile` and applies gravity using the corrected body mass. The contact settings are illustrative. The example was tested with LAMMPS 4 Feb 2025 with the `GRANULAR` and `RIGID` packages. [LAMMPS rigid-body documentation](https://docs.lammps.org/fix_rigid.html)
+
+Download the clump with the Sand Atlas Python package.
+
+```python
+from sand_atlas import data
+
+data.get_clump("couscous-0000003", 1, 1)
+```
+
+Download the [Python preparation script]({{ '/assets/examples/prepare_lammps_clump.py' | relative_url }}) and [LAMMPS input]({{ '/assets/examples/SandAtlasClump.lammps' | relative_url }}) to the same directory. Run the preparation script with NumPy installed in your Python environment, then run LAMMPS.
+
+```sh
+curl -fLO https://sand-atlas.scigem.com/assets/examples/prepare_lammps_clump.py
+curl -fLO https://sand-atlas.scigem.com/assets/examples/SandAtlasClump.lammps
+python prepare_lammps_clump.py couscous-0000003_clump_1_1.csv
+lmp -in SandAtlasClump.lammps
+```
+
+The preparation script writes `couscous.data` for the spheres and `couscous.rigid` for the integrated rigid body. The body trajectory in `couscous-lammps-body.dat` records timestep, centre-of-mass height, vertical velocity and vertical force. In the tested drop, the first upward force was sampled at 9.04 ms and the centre-of-mass velocity changed from −0.089 m/s before impact to +0.035 m/s on rebound. `couscous-lammps-pebbles.dump` records the nine sphere positions and radii.
