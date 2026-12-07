@@ -180,6 +180,9 @@
         <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Level Sets (µm)</button>
         <div class="submenu-content">
             <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}level_sets.zip{{ geometry_query }}">OpenVDB occupancy grids</a>
+            {% if site.data.geometry_revision.yade_datasets contains dataset_slug %}
+            <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}level_sets_YADE.zip{{ geometry_query }}">YADE signed-distance grids</a>
+            {% endif %}
         </div>
     </div>
 </div>
