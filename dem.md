@@ -1,11 +1,14 @@
 ---
 layout: page
-title: Using Sand Atlas in DEM
+title: Using The Sand Atlas in DEM
+image: assets/images/dem-guide.webp
+tile_photo: true
+description: Worked examples for YADE, MercuryDPM, LIGGGHTS and LAMMPS
 permalink: /dem/
 nav-menu: true
 ---
 
-Choose a dataset from the [Sand Atlas catalogue]({{ '/all_sands.html' | relative_url }}). Use the `Particle ID` column in its properties summary when you download individual grains. Mesh coordinates, sphere centres and radii, and level-set grid spacing and distances use micrometres (µm). Multiply lengths by `1e-6` when your simulation uses metres.
+Choose a dataset from [The Sand Atlas]({{ '/all_sands.html' | relative_url }}). Use the `Particle ID` column in its properties summary when you download individual grains. Mesh coordinates, sphere centres and radii, and level-set grid spacing and distances use micrometres (µm). Multiply lengths by `1e-6` when your simulation uses metres.
 
 ## Contents
 {:.no_toc}
@@ -15,7 +18,7 @@ Choose a dataset from the [Sand Atlas catalogue]({{ '/all_sands.html' | relative
 
 ## YADE
 
-Install the [Sand Atlas Python package](https://pypi.org/project/sand-atlas/) with `pip install "sand-atlas>=1.4.1"`. Run the downloads in that Python environment, then start YADE in the same directory.
+Install the [Python package for The Sand Atlas](https://pypi.org/project/sand-atlas/) with `pip install "sand-atlas>=1.4.1"`. Run the downloads in that Python environment, then start YADE in the same directory.
 
 ### Surface meshes and sphere clumps
 
@@ -86,7 +89,7 @@ O.bodies.append(utils.levelSetBody(
 
 This example drops a Couscous grain onto a flat wall using MercuryDPM’s rigid sphere clumps. The driver converts the CSV coordinates and radii to metres and estimates the centre of mass and inertia from the union of the spheres, counting overlaps once. The contact parameters and density are demonstration settings.
 
-Download one grain with the [Sand Atlas Python package](https://pypi.org/project/sand-atlas/).
+Download one grain with the [Python package for The Sand Atlas](https://pypi.org/project/sand-atlas/).
 
 ```python
 from sand_atlas import data
@@ -110,7 +113,7 @@ The driver writes the usual MercuryDPM output files with the prefix `SandAtlasCl
 
 This example drops the same nine-sphere [Couscous grain]({{ '/sands/couscous-0000003/' | relative_url }}) used in the MercuryDPM example. LIGGGHTS computes the clump’s mass and inertia from the union of the spheres. The density and contact properties are demonstration settings. The example was tested with [LIGGGHTS-PUBLIC 3.8.0 on Debian](https://packages.debian.org/trixie/liggghts).
 
-Download the grain with the Sand Atlas Python package and write a whitespace-separated template. The coordinates and radii stay in micrometres in this file. The LIGGGHTS input converts them to metres when loading it.
+Download the grain with the Python package for The Sand Atlas and write a whitespace-separated template. The coordinates and radii stay in micrometres in this file. The LIGGGHTS input converts them to metres when loading it.
 
 ```python
 import csv
@@ -140,7 +143,7 @@ The run inserts one clump with nine spheres. In `couscous-clump.dump`, the three
 
 This example drops the same nine-sphere Couscous grain in LAMMPS. The preparation script integrates the union of the spheres on a grid to obtain the mass, centre of mass and inertia tensor in SI units. LAMMPS reads those properties with `fix rigid/nve … infile` and applies gravity using the corrected body mass. The contact settings are illustrative. The example was tested with LAMMPS 4 Feb 2025 with the `GRANULAR` and `RIGID` packages. [LAMMPS rigid-body documentation](https://docs.lammps.org/fix_rigid.html)
 
-Download the clump with the Sand Atlas Python package.
+Download the clump with the Python package for The Sand Atlas.
 
 ```python
 from sand_atlas import data
