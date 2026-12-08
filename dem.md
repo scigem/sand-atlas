@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Using The Sand Atlas in DEM
-image: assets/images/dem-guide.webp
+image: assets/images/dem-guide-photo.webp
 tile_photo: true
 description: Worked examples for YADE, MercuryDPM, LIGGGHTS and LAMMPS
 permalink: /dem/
