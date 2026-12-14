@@ -1,2 +1,2 @@
-# Verified STL archive counts where they differ from the properties summary.
-operculina-0000007: 46
+# Optional STL count overrides for datasets with more CSV rows than meshes.
+{}

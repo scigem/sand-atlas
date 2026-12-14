@@ -156,7 +156,11 @@
         <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Images</button>
         <div class="submenu-content">
             <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}raw.tif">Raw image</a>
+            {% if page.data.labelled_image %}
+            <a class="dropdown-link" href="{{ page.data.labelled_image | relative_url }}">Labelled image</a>
+            {% else %}
             <a class="dropdown-link" href="https://data.scigem-eng.sydney.edu.au/sand-atlas{{ include.sand }}labelled.tif">Labelled image</a>
+            {% endif %}
         </div>
 
         <button type="button" class="submenu-toggle" aria-expanded="false" onclick="toggleDownloadSubmenu(this)">Surface Meshes (µm)</button>

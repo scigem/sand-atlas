@@ -2,11 +2,13 @@
     "title": "Operculina ammonoides",
     "description": "A type of foraminifera",
     "image": "assets/images/operculina_ammonoides.webp",
-    "image_source_url" : "https://www.nature.com/articles/s41598-018-27838-8",
+    "image_source_url": "https://www.nature.com/articles/s41598-018-27838-8",
     "lat_lon": "-5.078000,119.316889",
     "publication_url": "https://www.nature.com/articles/s41597-024-03476-w/",
     "source_license": "<a href='https://creativecommons.org/licenses/by/4.0/'><img src='https://img.shields.io/badge/License-CC_BY_4.0-green.svg' alt='License: CC BY 4.0'></img></a>",
-    "number_of_particles": "48",
-    "long_description": "The CSV contains 142 labels. Of these, 96 have fewer than 1,000 voxels. After smoothing, 65 small labels have no measurable surface and 25 yield sphericity and compactness above one. The 54 infinite convexity values indicate labels that cannot form a three-dimensional convex hull. Treat these measurements as unreliable. The remaining 46 labels each contain at least 19,212 voxels. CSV particle IDs do not establish a match to the 46 downloadable meshes.",
-    "microns_per_pixel": 15
+    "number_of_particles": 46,
+    "long_description": "The labelled image and CSV contain 46 specimens. We removed 96 small labels (1–718 voxels) using a 1,000-voxel cutoff. The smallest retained specimen has 19,212 voxels. Particle IDs 1–46 match the image labels and STL filenames at every resolution. For example, particle 1 corresponds to particle_00001.stl. The <a href=\"/assets/label-maps/operculina-0000007.csv\">label mapping</a> links these IDs to the original scan.",
+    "microns_per_pixel": 15,
+    "minimum_voxels": 1000,
+    "labelled_image": "/assets/sands/operculina-0000007-labelled.tif"
 }
