@@ -7,5 +7,6 @@
     "publication_url": "https://www.nature.com/articles/s41597-024-03476-w/",
     "source_license": "<a href='https://creativecommons.org/licenses/by/4.0/'><img src='https://img.shields.io/badge/License-CC_BY_4.0-green.svg' alt='License: CC BY 4.0'></img></a>",
     "number_of_particles": "48",
+    "long_description": "The CSV contains 142 labels. Of these, 96 have fewer than 1,000 voxels. After smoothing, 65 small labels have no measurable surface and 25 yield sphericity and compactness above one. The 54 infinite convexity values indicate labels that cannot form a three-dimensional convex hull. Treat these measurements as unreliable. The remaining 46 labels each contain at least 19,212 voxels. CSV particle IDs do not establish a match to the 46 downloadable meshes.",
     "microns_per_pixel": 15
 }
